@@ -17,6 +17,29 @@
 .transaction-icon .ui-icon { width: 20px; height: 20px; }
 .api-menu { position: relative; font: 12px Inter, sans-serif; color: var(--text, #475569); }
 .api-menu summary, .api-herramientas summary, .api-detalle summary { cursor: pointer; }
+details > summary.room-details-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #c7d9f7;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1e4ea8;
+    font-weight: 650;
+    list-style: none;
+}
+.room-details-toggle::-webkit-details-marker { display: none; }
+.room-details-toggle::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+details[open] > .room-details-toggle::after { transform: translateY(2px) rotate(225deg); }
 .api-menu[open] { max-width: 160px; }
 .api-menu p { overflow-wrap: anywhere; margin: 8px 0; }
 .api-aviso { color: var(--text, #475569); font-size: 12px; line-height: 1.4; }

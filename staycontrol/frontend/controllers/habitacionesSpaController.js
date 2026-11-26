@@ -179,7 +179,7 @@ export async function iniciarHabitacionesSpa() {
         for (const item of datos.items) {
             const card = diseno.tarjeta(item);
             const detalle = nodo("details", null, "api-detalle");
-            detalle.append(nodo("summary", "Detalles / acciones"));
+            detalle.append(nodo("summary", "Detalles", "room-details-toggle"));
             const botones = nodo("div", null, "business-actions");
             botones.append(boton("Editar", () => navegar(`#/editar/${item.id}`)), boton("Eliminar", async () => {
                 if (ocupado || !window.confirm(`¿Eliminar la habitación ${item.numero}? El historial se conserva.`)) return;
