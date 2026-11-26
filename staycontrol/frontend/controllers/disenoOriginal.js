@@ -25,10 +25,14 @@ export function prepararDiseno(modulo) {
     const botonCuenta = elemento("summary", "Cuenta");
     botonCuenta.prepend(icono("usuario"));
     menu.append(botonCuenta);
+    const identidad = elemento("div"); identidad.className = "api-identidad";
+    const contacto = elemento("div");
     const email = elemento("p"); email.id = "usuarioSesion";
-    const salir = elemento("button", "Cerrar sesión"); salir.id = "salir"; salir.type = "button";
+    contacto.append(elemento("span", "Correo de la cuenta"), email);
+    identidad.append(icono("usuario"), contacto);
+    const salir = elemento("button", "Cerrar sesión"); salir.id = "salir"; salir.type = "button"; salir.className = "api-salir";
     const panelCuenta = elemento("div"); panelCuenta.className = "api-cuenta-panel";
-    panelCuenta.append(email, salir); menu.append(panelCuenta); header.append(menu);
+    panelCuenta.append(identidad, salir); menu.append(panelCuenta); header.append(menu);
     const aviso = elemento("p"); aviso.id = "estadoPagina"; aviso.className = "api-aviso";
     aviso.setAttribute("role", "status"); aviso.setAttribute("aria-live", "polite");
     main.prepend(aviso);

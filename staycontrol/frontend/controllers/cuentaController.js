@@ -10,7 +10,7 @@ export function conectarCuenta(perfil, { bloqueado, cambiarBloqueo, cambios }) {
     input.autocomplete = "organization"; input.value = perfil.nombreHotel || "";
     input.placeholder = "Escribe el nombre de tu hotel";
     label.append(input);
-    const guardar = document.createElement("button"); guardar.type = "submit"; guardar.textContent = "Guardar hotel";
+    const guardar = document.createElement("button"); guardar.type = "submit"; guardar.textContent = "Guardar cambios";
     const mensaje = document.createElement("p"); mensaje.className = "api-hotel-mensaje";
     mensaje.setAttribute("role", "status"); mensaje.setAttribute("aria-live", "polite");
     form.append(label, guardar, mensaje);

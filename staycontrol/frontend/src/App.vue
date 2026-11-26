@@ -41,11 +41,16 @@ async function salir() {
     <header v-if="!publica" class="header">
       <div><p v-if="seccion === 'dashboard'" class="hello">Bienvenido</p><h1>{{ seccion === 'dashboard' ? usuario?.nombreHotel || 'Mi hotel' : etiquetas[seccion] }}</h1></div>
       <details class="api-menu"><summary><Icon nombre="usuario"/>Cuenta</summary><div class="api-cuenta-panel">
-        <p>{{ usuario?.email }}</p>
+        <div class="api-identidad">
+          <Icon nombre="usuario"/>
+          <div><span>Correo de la cuenta</span><p>{{ usuario?.email }}</p></div>
+        </div>
         <form class="api-hotel-form" @submit.prevent="guardarHotel" :aria-busy="ocupado">
-          <label>Nombre del hotel<input v-model="cuenta.nombreHotel" required maxlength="120" :disabled="ocupado"></label>
-          <button :disabled="ocupado">Guardar hotel</button>
-        </form><p role="status">{{ mensaje }}</p><button type="button" :disabled="ocupado" @click="salir">Cerrar sesión</button>
+          <label>Nombre del hotel<input v-model="cuenta.nombreHotel" autocomplete="organization" required maxlength="120" :disabled="ocupado"></label>
+          <button :disabled="ocupado">Guardar cambios</button>
+          <p class="api-hotel-mensaje" role="status">{{ mensaje }}</p>
+        </form>
+        <button type="button" class="api-salir" :disabled="ocupado" @click="salir">Cerrar sesión</button>
       </div></details>
     </header>
     <main :class="publica ? 'vue-auth-content' : 'content vue-main'">
