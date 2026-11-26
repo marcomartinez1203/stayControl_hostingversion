@@ -22,7 +22,9 @@ export function prepararDiseno(modulo) {
         if (ruta) { link.href = `/${ruta}`; }
     });
     const menu = elemento("details"); menu.className = "api-menu";
-    menu.append(elemento("summary", "Cuenta"));
+    const botonCuenta = elemento("summary", "Cuenta");
+    botonCuenta.prepend(icono("usuario"));
+    menu.append(botonCuenta);
     const email = elemento("p"); email.id = "usuarioSesion";
     const salir = elemento("button", "Cerrar sesión"); salir.id = "salir"; salir.type = "button";
     const panelCuenta = elemento("div"); panelCuenta.className = "api-cuenta-panel";

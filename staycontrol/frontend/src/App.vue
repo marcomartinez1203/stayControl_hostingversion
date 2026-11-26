@@ -40,7 +40,7 @@ async function salir() {
   <div :class="publica ? 'vue-auth-shell' : 'app dashboard vue-shell'">
     <header v-if="!publica" class="header">
       <div><p v-if="seccion === 'dashboard'" class="hello">Bienvenido</p><h1>{{ seccion === 'dashboard' ? usuario?.nombreHotel || 'Mi hotel' : etiquetas[seccion] }}</h1></div>
-      <details class="api-menu"><summary>Cuenta</summary><div class="api-cuenta-panel">
+      <details class="api-menu"><summary><Icon nombre="usuario"/>Cuenta</summary><div class="api-cuenta-panel">
         <p>{{ usuario?.email }}</p>
         <form class="api-hotel-form" @submit.prevent="guardarHotel" :aria-busy="ocupado">
           <label>Nombre del hotel<input v-model="cuenta.nombreHotel" required maxlength="120" :disabled="ocupado"></label>

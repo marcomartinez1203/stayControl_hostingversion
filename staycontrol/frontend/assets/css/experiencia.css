@@ -166,7 +166,44 @@ button:disabled:active { transform: none; }
 }
 .filter.active, .tab.active, .day.selected { box-shadow: 0 3px 8px #0f172a0a; }
 .filter, .tab { min-height: 40px; }
-.api-menu > summary { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-weight: 650; }
+.api-menu > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 5px 13px 5px 6px;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 650;
+    box-shadow: 0 2px 5px #0f172a0a;
+}
+.api-menu > summary::-webkit-details-marker { display: none; }
+.api-menu > summary .ui-icon {
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    border-radius: 50%;
+    color: #1d4ed8;
+    background: #eaf1ff;
+}
+.api-menu > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+.api-menu[open] > summary { background: #eff6ff; color: #1e40af; border-color: #b9cff5; }
+.api-menu[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) {
+    .api-menu > summary::after { transition: transform 160ms var(--ease-ui); }
+}
 .api-menu[open] > .api-cuenta-panel { top: calc(100% + 8px); box-shadow: var(--shadow-raised); }
 .api-herramientas > summary { padding-block: 10px; font-weight: 650; }
 .business-form { position: relative; }
