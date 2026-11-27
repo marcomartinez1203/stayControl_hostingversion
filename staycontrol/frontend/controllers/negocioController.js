@@ -288,7 +288,7 @@ export async function iniciarNegocio(modulo) {
     function tarjeta(item) {
         const card = diseno.tarjeta(item, numeros.get(item.habitacionId));
         const detalle = nodo("details", null, "api-detalle");
-        detalle.append(modulo === "habitaciones"
+        detalle.append(["habitaciones", "reservas"].includes(modulo)
             ? nodo("summary", "Detalles", "room-details-toggle")
             : nodo("summary", "Detalles / acciones"));
         const detalles = modulo === "habitaciones" ? { Tipo: item.tipo, Capacidad: item.capacidad, "Precio por noche": item.precioNoche }
