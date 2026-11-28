@@ -7,6 +7,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/assets/icons/pwa-180.png">
   <title>StayControl</title>
+  <link rel="stylesheet" href="/assets/css/error-dialog.css">
   <style>
     #startup { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; background:#0f172a; color:#fff; text-align:center; font-family:system-ui,sans-serif; padding:28px; }
     #startup .startup-content { width:min(100%,340px); }
@@ -16,8 +17,6 @@
     #startup .startup-dots { display:flex; justify-content:center; gap:9px; margin:26px 0; }
     #startup i { width:9px; height:9px; border-radius:50%; background:#60a5fa; animation:startup-dot 1.2s infinite; }
     #startup i:nth-child(2) { animation-delay:.15s; } #startup i:nth-child(3) { animation-delay:.3s; }
-    #startup button { min-height:50px; padding:12px 24px; margin-top:20px; border:0; border-radius:16px; background:#fff; color:#0f172a; font:600 16px system-ui; cursor:pointer; }
-    #startup button:focus-visible { outline:3px solid #60a5fa; outline-offset:5px; }
     #startup[data-error] img { animation:none; } #startup[data-error] .startup-dots { display:none; }
     #startup.is-leaving { opacity:0; transform:translateY(-12px); transition:opacity 250ms ease,transform 250ms ease; }
     @keyframes startup-pulse { 0%,100% { transform:translateY(0) scale(1) rotate(0); } 35% { transform:translateY(-12px) scale(1.08) rotate(-4deg); } 70% { transform:translateY(-5px) scale(1.03) rotate(3deg); } }
@@ -31,32 +30,42 @@
       <img src="/assets/icons/pwa-192.png" alt="" width="96" height="96">
       <h1>StayControl</h1><p id="startup-message">Preparando tu espacio…</p>
       <div class="startup-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button id="startup-retry" type="button" hidden>Volver a intentar</button>
       <noscript>Activa JavaScript para usar StayControl.</noscript>
     </div>
   </div>
+  <dialog id="startup-error" class="error-dialog" aria-labelledby="startup-title" aria-describedby="startup-detail">
+    <h2 id="startup-title"></h2><p id="startup-detail"></p>
+    <button id="startup-retry" type="button" autofocus>Volver a intentar</button>
+  </dialog>
   <script>
     (() => {
       const screen = document.getElementById('startup');
-      const message = document.getElementById('startup-message');
+      const dialog = document.getElementById('startup-error');
       const retry = document.getElementById('startup-retry');
       const events = new AbortController();
       // Solo al abrir/cargar el documento; el login y las rutas SPA no lo reinician.
       const visibleSince = new Promise(resolve => requestAnimationFrame(() => resolve(performance.now())));
-      function offline() {
-        if (!navigator.onLine) {
-          screen.dataset.error = 'offline';
-          message.textContent = 'Sin conexión. Revisa tu Wi-Fi o tus datos móviles.';
-          retry.hidden = false;
-        }
+      function fallo(titulo, detalle) {
+        screen.dataset.error = 'true';
+        document.getElementById('startup-title').textContent = titulo;
+        document.getElementById('startup-detail').textContent = detalle;
+        if (!dialog.open) dialog.showModal();
       }
+      const offline = () => fallo('Sin conexión', 'Revisa tu Wi-Fi o tus datos móviles y vuelve a intentarlo.');
+      dialog.addEventListener('cancel', event => event.preventDefault());
       retry.addEventListener('click', () => location.reload());
       window.addEventListener('offline', offline, { signal: events.signal });
-      window.addEventListener('online', () => { message.textContent = 'Conexión recuperada. Pulsa Volver a intentar.'; retry.hidden = false; }, { signal: events.signal });
+      window.addEventListener('online', () => {
+        if (dialog.open) fallo('Conexión recuperada', 'Ya puedes volver a intentar abrir StayControl.');
+      }, { signal: events.signal });
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) {
+          fallo('No se pudo abrir StayControl', 'Comprueba tu conexión y vuelve a intentarlo.');
+        }
+      }, { capture: true, signal: events.signal });
       const timeout = setTimeout(() => {
-        screen.dataset.error = 'timeout';
-        message.textContent = navigator.onLine ? 'La aplicación está tardando en responder. Puedes volver a intentarlo.' : 'Sin conexión. Revisa tu Wi-Fi o tus datos móviles.';
-        retry.hidden = false;
+        if (!navigator.onLine) offline();
+        else fallo('StayControl tarda en responder', 'Vuelve a intentarlo para cargar la aplicación.');
       }, 60000);
       window.addEventListener('staycontrol:ready', async () => {
         clearTimeout(timeout);
@@ -67,10 +76,13 @@
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         setTimeout(() => {
           screen.remove();
+          if (dialog.open) dialog.close();
+          dialog.remove();
           document.getElementById('app').removeAttribute('inert');
+          window.dispatchEvent(new Event('staycontrol:visible'));
         }, reducedMotion ? 0 : 250);
       }, { once: true });
-      offline();
+      if (!navigator.onLine) offline();
     })();
   </script>
   <div id="app" inert></div><script type="module" src="/src/main.js"></script>

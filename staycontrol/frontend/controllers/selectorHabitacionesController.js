@@ -73,7 +73,7 @@ export function conectarSelectorHabitaciones(form, habitacion, { bloqueado, alEr
         } catch (error) {
             if (actual !== version || !form.isConnected) { return; }
             resultados = []; total = 0; pintarSeleccion();
-            info.dataset.error = "true"; info.textContent = "No se pudieron cargar las habitaciones. Pulsa Buscar habitaciones para reintentar.";
+            info.textContent = "";
             alError(error);
         } finally {
             if (actual === version) { cargando = false; actualizarBloqueo(); }

@@ -1,7 +1,14 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { mostrarError } from "../../services/avisos.js";
 const online = ref(navigator.onLine), instalable = ref(false), mensaje = ref(""), ocupado = ref(false);
 const comprobando = ref(false), conexionMensaje = ref('');
+function sinConexion() {
+    online.value = false;
+    conexionMensaje.value = '';
+    mostrarError('Revisa tu Wi-Fi o tus datos móviles. Los datos del formulario siguen en esta pantalla.',
+        'Sin conexión', null, 'Reintentar conexión', comprobarConexion);
+}
 async function comprobarConexion() {
     if (comprobando.value) return;
     comprobando.value = true;
@@ -13,7 +20,8 @@ async function comprobarConexion() {
         online.value = true;
         conexionMensaje.value = 'Conexión recuperada. Ya puedes volver a intentar tu operación.';
     } catch {
-        conexionMensaje.value = navigator.onLine ? 'No se pudo conectar con el servidor. Inténtalo de nuevo.' : 'Todavía no hay conexión. Revisa tu Wi-Fi o tus datos móviles.';
+        online.value = false;
+        mostrarError('Revisa tu Wi-Fi o tus datos móviles y vuelve a intentarlo.', 'No se pudo restablecer la conexión', null, 'Reintentar conexión', comprobarConexion);
     } finally { comprobando.value = false; }
 }
 let invitacion, registro, instalando;
@@ -22,14 +30,15 @@ async function instalar() {
     if (!invitacion || ocupado.value) return;
     const actual = invitacion; invitacion = null; ocupado.value = true;
     try { await actual.prompt(); const r = await actual.userChoice; mensaje.value = r.outcome === "accepted" ? "Instalación solicitada." : "Puedes instalar más adelante desde el navegador."; }
-    catch { mensaje.value = "Usa la opción de instalación del navegador."; }
+    catch { mostrarError("Usa la opción de instalación del navegador.", "No se pudo iniciar la instalación"); }
     finally { instalable.value = false; ocupado.value = false; }
 }
 const avisar = () => { if (registro?.waiting) mensaje.value = "Actualización disponible. Guarda los cambios, cierra todas las ventanas de StayControl y vuelve a abrirla."; };
 onMounted(async () => {
     const options = { signal: eventos.signal };
     window.addEventListener("online", comprobarConexion, options);
-    window.addEventListener("offline", () => { online.value = false; conexionMensaje.value = ''; }, options);
+    window.addEventListener("offline", sinConexion, options);
+    if (!navigator.onLine) sinConexion();
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); invitacion = e; instalable.value = true; }, options);
     window.addEventListener("appinstalled", () => { invitacion = null; instalable.value = false; mensaje.value = "StayControl instalada."; }, options);
     if (import.meta.env.DEV) { mensaje.value = "Modo desarrollo: la PWA se comprueba con la compilación servida por Spring Boot."; return; }
@@ -38,15 +47,15 @@ onMounted(async () => {
         registro = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
         if (eventos.signal.aborted) return;
         avisar(); registro.addEventListener("updatefound", () => { instalando = registro.installing; instalando?.addEventListener("statechange", avisar, options); }, options);
-    } catch { mensaje.value = "No se pudo preparar la pantalla sin conexión. Puedes seguir usando la aplicación en línea."; }
+    } catch { mostrarError("Puedes seguir usando la aplicación en línea.", "No se pudo preparar el modo sin conexión"); }
 });
 onBeforeUnmount(() => eventos.abort());
 </script>
 <template>
   <aside v-if="!online || conexionMensaje" class="connection-notice" role="status">
     <svg v-if="!online" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M2 8.5a16 16 0 0 1 3-1.8M9 5.3a16 16 0 0 1 13 3.2M5 12a11 11 0 0 1 3.5-1.8M13 10a11 11 0 0 1 6 2M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/></svg>
-    <div><strong>{{ !online ? 'Sin conexión' : 'Estado de conexión' }}</strong><p>{{ conexionMensaje || 'Revisa tu Wi-Fi o tus datos móviles. Lo que estás escribiendo permanece en esta pantalla.' }}</p>
-      <button v-if="!online || conexionMensaje.startsWith('No se pudo')" type="button" :disabled="comprobando" @click="comprobarConexion">{{ comprobando ? 'Comprobando…' : 'Reintentar conexión' }}</button>
+    <div><p v-if="conexionMensaje">{{ conexionMensaje }}</p>
+      <button v-if="!online" type="button" :disabled="comprobando" @click="comprobarConexion">{{ comprobando ? 'Comprobando…' : 'Reintentar conexión' }}</button>
       <button v-else type="button" @click="conexionMensaje = ''">Entendido</button>
     </div>
   </aside>

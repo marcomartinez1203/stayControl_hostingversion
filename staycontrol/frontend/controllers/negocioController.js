@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { obtenerHabitacion, consultar, guardar, cambiarEstado, eliminar, anularMovimiento, resumenFinanzas, resumenDashboard } from "../services/negocioService.js";
 import { consultarSesion, cerrarSesion } from "../services/authService.js";
 import { prepararDiseno } from "./disenoOriginal.js";
@@ -54,12 +55,13 @@ export async function iniciarNegocio(modulo) {
         alBloquear: () => informar("Espera a que termine la operación actual.") });
     let proteccionFormulario = null;
     function informar(texto, error = false) {
-        aviso.textContent = texto; aviso.dataset.error = String(error);
+        aviso.textContent = error ? "" : texto;
+        if (error) mostrarError(texto);
     }
     function fallo(error) {
         if (error.status === 401) { window.location.assign("/login"); return; }
         informar(error.status === 403 ? "La solicitud fue rechazada. Actualiza la sesión y vuelve a intentarlo."
-            : error.status ? error.message : "No se pudo conectar. Comprueba Spring Boot y la conexión de MongoDB, y reintenta.", true);
+            : error.mensaje || "No se pudo conectar. Comprueba la conexión y vuelve a intentarlo.", true);
     }
     const salir = document.getElementById("salir");
     salir.addEventListener("click", async () => {

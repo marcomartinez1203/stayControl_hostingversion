@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { registrarUsuario } from "../services/authService.js";
 
 const form = document.getElementById("registroForm");
@@ -50,7 +51,8 @@ form.addEventListener("submit", async event => {
         clave = null;
         mensaje("Cuenta creada. Inicia sesión para administrar tu hotel. Tus habitaciones, reservas y finanzas son privadas de esta cuenta.", "exito");
     } catch (error) {
-        mensaje(error.status ? error.message : "No se pudo confirmar el registro. Reintenta sin cambiar los datos para evitar duplicados.", "error");
+        aviso.textContent = "";
+        mostrarError(error.mensaje || "Reintenta sin cambiar los datos para evitar duplicados.", "No se pudo confirmar el registro");
     } finally {
         form.removeAttribute("aria-busy");
         inputs.forEach(input => { input.disabled = completado; });

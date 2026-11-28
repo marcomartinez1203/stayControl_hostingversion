@@ -1,5 +1,6 @@
 import { createApp, nextTick } from "vue";
 import { waitForStartupReads } from "../services/startupService.js";
+import { mostrarError } from "../services/avisos.js";
 import App from "./App.vue";
 import { router } from "./router.js";
 import "../assets/css/login.css";
@@ -10,6 +11,10 @@ import "../assets/css/pwa.css";
 import "./style.css";
 
 const app = createApp(App).use(router);
+app.config.errorHandler = error => {
+    console.error(error);
+    mostrarError("Vuelve a intentar la acción. Si el problema continúa, abre la aplicación de nuevo.", "No se pudo completar la acción");
+};
 router.isReady().then(async () => {
     app.mount("#app");
     await nextTick();

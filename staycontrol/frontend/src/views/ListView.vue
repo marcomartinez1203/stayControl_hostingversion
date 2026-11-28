@@ -5,6 +5,7 @@ import { consultar, obtenerHabitacion, eliminar, cambiarEstado, anularMovimiento
 import { requestJson } from "../../services/apiService.js";
 import { useLectura, useBorrador, fechaLocal, dinero, errorTexto, hayOperacion } from "../lifecycle.js";
 import Icon from "../components/Icon.vue";
+import { mostrarError } from "../../services/avisos.js";
 import ReservationCalendar from "../components/ReservationCalendar.vue";
 const props = defineProps({ modulo: String });
 const route = useRoute(), router = useRouter();
@@ -29,7 +30,7 @@ async function navegar(cambios, conservar = true) {
   else await router.push({path:`/${props.modulo}`,query});
 }
 function aplicar() {
-  if (filtros.desde && filtros.hasta && filtros.desde > filtros.hasta) { mensaje.value = 'La fecha final no puede ser anterior a la inicial.'; return; }
+  if (filtros.desde && filtros.hasta && filtros.desde > filtros.hasta) { mostrarError('La fecha final debe ser igual o posterior a la inicial.', 'Revisa el filtro de fechas'); return; }
   const llaves = props.modulo === 'habitaciones' ? ['estado','buscar'] : props.modulo === 'reservas' ? ['estado','buscar','fecha'] : props.modulo === 'limpieza' ? ['estado','fecha'] : ['estado','moneda','desde','hasta','tipo'];
   navegar({...Object.fromEntries(llaves.map(k=>[k,filtros[k].trim()])),pagina:0});
 }
@@ -43,7 +44,15 @@ async function cargar() {
     if (pagina.value > 0 && !resultado.items.length) { await navegar({pagina:Math.max(0,Math.ceil(resultado.total/20)-1)}); return; }
     items.value = resultado.items; total.value = resultado.total;
     const ids = [...new Set([...resultado.items.map(i=>i.habitacionId),route.query.habitacionId].filter(Boolean))];
-    await Promise.all(ids.map(async id => {try {const h = await obtenerHabitacion(id,{signal});if (!signal.aborted) habitaciones.value[id] = h.numero;}catch(e){if (e.status===401) throw e;}}));
+    await Promise.all(ids.map(async id => {
+      try {
+        const h = await obtenerHabitacion(id, {signal});
+        if (!signal.aborted) habitaciones.value[id] = h.numero;
+      } catch (e) {
+        if (e.status === 401) throw e;
+        if (!signal.aborted && e.status !== 404) mostrarError(errorTexto(e), 'No se pudieron cargar los datos de la habitación');
+      }
+    }));
     if (props.modulo === 'finanzas') {
       const {moneda,desde,hasta} = parametrosActuales;
       const base = {moneda,...(desde?{desde}:{}),...(hasta?{hasta}:{})};
@@ -59,7 +68,7 @@ async function cargar() {
       }));
       if (!signal.aborted) meses.value=columnas;
     }
-  } catch(e) { if (!signal.aborted) mensaje.value=errorTexto(e); }
+  } catch(e) { if (!signal.aborted) mostrarError(errorTexto(e), 'No se pudieron cargar los datos'); }
   finally {if (!signal.aborted) cargando.value=false;}
 }
 watch(() => route.fullPath, () => {Object.keys(filtros).forEach(k=>{filtros[k]=String(route.query[k] || (k==='moneda'?'COP':k==='tipo'?'INGRESO':''));}); cargar();},{immediate:true});
@@ -67,14 +76,15 @@ async function ejecutar(item, operacion, estado) {
   if (hayOperacion() || !window.confirm(`${operacion === 'eliminar' ? (props.modulo === 'habitaciones' ? 'Eliminar habitación' : 'Cancelar registro') : 'Cambiar estado a '+etiquetas[estado]}?`)) return;
   ocupado.value=true; borrador.enviado();
   try {if (operacion==='eliminar') await eliminar(props.modulo,item.id); else await cambiarEstado(props.modulo,item.id,estado); borrador.guardado(); await cargar(); mensaje.value='Operación completada.';}
-  catch(e){mensaje.value=errorTexto(e);}
+  catch(e){mostrarError(errorTexto(e), 'No se pudo completar la operación');}
   finally{ocupado.value=false;}
 }
 async function anular() {
-  if (hayOperacion() || !accion.motivo.trim()) return;
+  if (hayOperacion()) return;
+  if (!accion.motivo.trim()) { mostrarError("Escribe por qué quieres anular el movimiento.", "Falta el motivo"); return; }
   ocupado.value=true;borrador.enviado();
   try {await anularMovimiento(accion.id,accion.motivo.trim());accion.id='';accion.motivo='';borrador.guardado();await cargar();mensaje.value='Movimiento anulado.';}
-  catch(e){mensaje.value=errorTexto(e);}
+  catch(e){mostrarError(errorTexto(e), 'No se pudo anular el movimiento');}
   finally{ocupado.value=false;}
 }
 function cerrarAnulacion(){if (!accion.motivo || window.confirm('¿Descartar el motivo escrito?')){accion.id='';accion.motivo='';borrador.guardado();}}
@@ -84,7 +94,7 @@ async function consultarPago(id) {
   try {
     pagos[id] = await requestJson(`/api/v1/reservas/${id}/pago`);
     metodosPago[id] ??= 'EFECTIVO';
-  } catch (e) { mensaje.value = errorTexto(e); }
+  } catch (e) { mostrarError(errorTexto(e), 'No se pudo consultar el pago'); }
 }
 async function confirmarPago(item) {
   if (hayOperacion() || !window.confirm(`¿Confirmas que recibiste ${dinero(item.total, 'COP')} de ${item.huesped}?`)) return;
@@ -96,7 +106,7 @@ async function confirmarPago(item) {
     });
     borrador.guardado();
     mensaje.value = 'Ingreso registrado en Finanzas.';
-  } catch (e) { mensaje.value = errorTexto(e); }
+  } catch (e) { mostrarError(errorTexto(e), 'No se pudo registrar el pago'); }
   finally { ocupado.value = false; }
 }
 function exportar() {

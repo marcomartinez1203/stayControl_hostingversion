@@ -6,6 +6,7 @@ import { cerrarSesion, actualizarHotel } from "../services/authService.js";
 import { useBorrador, useProteccionVentana, confirmarSalida, autorizarSalidaDocumento, errorTexto, hayOperacion } from "./lifecycle.js";
 import Icon from "./components/Icon.vue";
 import PwaControls from "./components/PwaControls.vue";
+import { mostrarError } from "../services/avisos.js";
 const route = useRoute(), router = useRouter();
 const publica = computed(() => route.meta.publica);
 const seccion = computed(() => route.path.split("/")[1]);
@@ -22,7 +23,7 @@ async function guardarHotel() {
         const resultado = await actualizarHotel(cuenta.nombreHotel.trim());
         cuenta.nombreHotel = resultado.nombreHotel; usuario.value.nombreHotel = resultado.nombreHotel;
         borrador.guardado(); mensaje.value = "Nombre actualizado.";
-    } catch (e) { mensaje.value = errorTexto(e); }
+    } catch (e) { mensaje.value = ""; mostrarError(errorTexto(e), "No se pudo guardar el hotel"); }
     finally { ocupado.value = false; }
 }
 async function salir() {
@@ -32,7 +33,7 @@ async function salir() {
         await cerrarSesion(); usuario.value = null;
         // Un documento nuevo elimina también datos/borradores que permanezcan en memoria.
         autorizarSalidaDocumento(); location.replace("/index.html#/login");
-    } catch (e) { mensaje.value = errorTexto(e); }
+    } catch (e) { mensaje.value = ""; mostrarError(errorTexto(e), "No se pudo cerrar sesión"); }
     finally { ocupado.value = false; }
 }
 </script>

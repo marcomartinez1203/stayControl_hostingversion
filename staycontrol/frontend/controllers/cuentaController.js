@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { actualizarHotel } from "../services/authService.js";
 
 export function conectarCuenta(perfil, { bloqueado, cambiarBloqueo, cambios }) {
@@ -35,7 +36,8 @@ export function conectarCuenta(perfil, { bloqueado, cambiarBloqueo, cambios }) {
             mensaje.textContent = "Nombre del hotel guardado.";
         } catch (error) {
             if (error.status === 401) { window.location.assign("/login"); return; }
-            mensaje.textContent = error.status ? error.message : "No se pudo confirmar el cambio. Reintenta con el mismo nombre.";
+            mensaje.textContent = "";
+            mostrarError(error.mensaje || "Reintenta con el mismo nombre.", "No se pudo guardar el hotel");
         } finally {
             cambiarBloqueo(false); input.disabled = guardar.disabled = false; form.removeAttribute("aria-busy");
         }

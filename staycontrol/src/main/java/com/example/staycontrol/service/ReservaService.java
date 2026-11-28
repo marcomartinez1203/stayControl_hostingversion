@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -64,7 +65,7 @@ public class ReservaService {
                 long noches = ChronoUnit.DAYS.between(request.fechaEntrada(), request.fechaSalida());
                 BigDecimal precio = habitacion.datos().precioNoche();
                 var nueva = repository.insertar(new Reserva(id, datos, EstadoReserva.CONFIRMADA,
-                    precio, precio.multiply(BigDecimal.valueOf(noches)).setScale(2)));
+                    precio, precio.multiply(BigDecimal.valueOf(noches)).setScale(2), Instant.now()));
                 return new Creacion(ReservaResponse.de(nueva, EstadoReserva.CONFIRMADA), false);
             });
         } catch (DuplicateKeyException exception) {

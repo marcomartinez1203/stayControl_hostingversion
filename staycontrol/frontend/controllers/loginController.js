@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { iniciarSesion } from "../services/authService.js";
 
 const passwordInput = document.getElementById("password");
@@ -5,10 +6,8 @@ const togglePassword = document.getElementById("togglePassword");
 const loginButton = document.getElementById("loginButton");
 const emailInput = document.getElementById("email");
 const notice = document.getElementById("loginNotice");
-const credentialsAlert = document.getElementById("loginCredentialsAlert");
 
 for (const input of [emailInput, passwordInput]) {
-    input.addEventListener("input", () => { credentialsAlert.hidden = true; });
     input.addEventListener("keydown", event => {
         if (event.key === "Enter") { event.preventDefault(); loginButton.click(); }
     });
@@ -30,12 +29,11 @@ togglePassword.addEventListener("click", () => {
 loginButton.addEventListener("click", async event => {
     event.preventDefault();
     if (loginButton.disabled) { return; }
-    credentialsAlert.hidden = true;
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
     if (!email || !password) {
-        notice.textContent = "Completa todos los campos.";
+        mostrarError("Completa el correo y la contraseña.", "Revisa tus datos", !email ? emailInput : passwordInput, "Corregir");
         return;
     }
     if (!emailInput.reportValidity()) { return; }
@@ -47,12 +45,9 @@ loginButton.addEventListener("click", async event => {
         passwordInput.value = "";
         window.location.assign("/dashboard");
     } catch (error) {
-        if (error.codigo === "CREDENCIALES_INVALIDAS") {
-            notice.textContent = "";
-            credentialsAlert.hidden = false;
-        } else {
-            notice.textContent = error.status ? error.message : "No se pudo conectar con el servidor. Comprueba tu conexión.";
-        }
+        notice.textContent = "";
+        if (error.codigo === "CREDENCIALES_INVALIDAS") mostrarError("Revisa los datos e inténtalo de nuevo.", "Correo o contraseña incorrectos");
+        else mostrarError(error.mensaje || "Comprueba tu conexión y vuelve a intentarlo.", "No se pudo iniciar sesión");
     } finally {
         loginButton.disabled = false;
     }

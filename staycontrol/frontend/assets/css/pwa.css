@@ -1,3 +1,5 @@
+@import url("./error-dialog.css");
+
 .pwa-tools {
     flex-shrink: 0;
     width: 100%;
@@ -8,7 +10,7 @@
 .pwa-panel { display: grid; gap: 10px; padding: 0 24px 14px; max-height: 180px; overflow-y: auto; }
 .pwa-panel p { margin: 0; }
 .pwa-panel p:empty { display: none; }
-.pwa-panel button, .pwa-offline button {
+.pwa-panel button {
     padding: 11px 16px; border: 0; border-radius: 12px; background: #0f172a;
     color: white; font: inherit; font-weight: 600; cursor: pointer;
 }
@@ -32,5 +34,4 @@
 .pwa-offline img { width: 72px; height: 72px; border-radius: 20px; }
 .pwa-offline h1 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
 .pwa-offline p { color: #475569; }
-.pwa-offline button { width: 100%; margin: 16px 0; }
 .pwa-offline .pwa-tools > summary, .pwa-offline .pwa-panel { padding-inline: 0; }

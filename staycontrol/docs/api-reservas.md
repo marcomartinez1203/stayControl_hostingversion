@@ -15,8 +15,10 @@ Base: `/api/v1/reservas`. Requiere sesión autenticada del hotel y CSRF para esc
 | DELETE | `/{id}` | Cancelación lógica, `204`; nunca borra el historial |
 
 El listado admite `estado=CONFIRMADA`, `EN_ESTANCIA`, `CANCELADA` o `FINALIZADA`, `habitacionId`, `fecha=AAAA-MM-DD`, `buscar`,
-`pagina` (0–10000) y `tamano` (1–100, por defecto 20). Se ordena por fecha de entrada
-e id. La página y su total son lecturas separadas, no una instantánea conjunta.
+`pagina` (0–10000) y `tamano` (1–100, por defecto 20). La primera página comienza
+con las reservas recién creadas. Las reservas anteriores que carecen de fecha de creación
+aparecen después, de mayor a menor fecha de entrada. El id desempata entradas iguales.
+La página y su total son lecturas separadas, no una instantánea conjunta.
 
 `buscar` encuentra parte del nombre del huésped, sin distinguir mayúsculas y
 minúsculas; conserva diferencias de acentos. Se recortan espacios exteriores y

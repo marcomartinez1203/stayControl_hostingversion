@@ -46,7 +46,7 @@ export function useLectura() {
 }
 export const claveNueva = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, "0")).join("");
 export const errorTexto = e => e.status === 401 ? "La sesión venció. Vuelve a iniciar sesión."
-    : e.status ? e.message : "No se pudo confirmar la operación. Comprueba la conexión y reintenta sin editar los datos.";
+    : e.status ? e.mensaje || e.message : "No se pudo confirmar la operación. Comprueba la conexión y reintenta sin editar los datos.";
 export const fechaLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const dinero = (valor, moneda = "COP") => {
     try { return new Intl.NumberFormat("es-CO", { style: "currency", currency: moneda, maximumFractionDigits: 2 }).format(valor); }

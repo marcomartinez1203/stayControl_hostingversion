@@ -3,20 +3,18 @@ import { computed, reactive, ref } from "vue";
 import { RouterLink, useRouter, useRoute } from "vue-router";
 import { iniciarSesion, registrarUsuario } from "../../services/authService.js";
 import { refrescarSesion } from "../session.js";
+import { mostrarError } from "../../services/avisos.js";
 import { claveNueva, useBorrador, errorTexto, hayOperacion } from "../lifecycle.js";
 const props = defineProps({ modo: String });
 const registro = computed(() => props.modo === "registro"), recuperacion = computed(() => props.modo === "recuperar-contrasena");
 const datos = reactive({ usuario: "", nombreHotel: "", email: "", password: "", confirmacion: "" });
-const ocupado = ref(false), mostrar = ref(false), exito = ref(false), error = ref(false), mensaje = ref("");
-const credencialesInvalidas = ref(false);
+const ocupado = ref(false), mostrar = ref(false), exito = ref(false), mensaje = ref("");
 const borrador = useBorrador(datos, ocupado);
 const route = useRoute(), router = useRouter();
 let clave, payloadAnterior;
 async function enviar() {
     if (hayOperacion()) return;
-    credencialesInvalidas.value = false;
-    error.value = false;
-    if (registro.value && datos.password !== datos.confirmacion) { mensaje.value = "Las contraseñas no coinciden."; error.value = true; return; }
+    if (registro.value && datos.password !== datos.confirmacion) { mostrarError("Escribe la misma contraseña en ambos campos.", "Las contraseñas no coinciden"); return; }
     ocupado.value = true;
     try {
         if (registro.value) {
@@ -34,11 +32,9 @@ async function enviar() {
         }
     } catch (e) {
         if (!registro.value && e.codigo === "CREDENCIALES_INVALIDAS") {
-            credencialesInvalidas.value = true;
-            mensaje.value = "";
+            mostrarError("Revisa los datos e inténtalo de nuevo.", "Correo o contraseña incorrectos");
         } else {
-            error.value = true;
-            mensaje.value = errorTexto(e);
+            mostrarError(errorTexto(e), registro.value ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión");
         }
     }
     finally { ocupado.value = false; }
@@ -52,7 +48,7 @@ async function enviar() {
       <p>{{ registro ? 'Registra tu hotel para comenzar' : recuperacion ? 'Recupera el acceso a tu cuenta' : 'Gestión inteligente de arriendos' }}</p></div>
     </header>
     <p v-if="recuperacion" class="view-notice">La recuperación de contraseña está pendiente de habilitar. Todavía no se envían correos.</p>
-    <form v-else id="accesoForm" class="form-section" @submit.prevent="enviar" @input="credencialesInvalidas = false" :aria-busy="ocupado">
+    <form v-else id="accesoForm" class="form-section" @submit.prevent="enviar" :aria-busy="ocupado">
       <fieldset :disabled="ocupado || exito" class="vue-fields">
         <label v-if="registro" class="field">Nombre de usuario<div class="input-container"><input v-model="datos.usuario" required maxlength="120" autocomplete="nickname"></div></label>
         <label v-if="registro" class="field">Nombre del hotel<div class="input-container"><input v-model="datos.nombreHotel" required maxlength="120" autocomplete="organization"></div></label>
@@ -63,11 +59,7 @@ async function enviar() {
       <RouterLink v-if="!registro" to="/recuperar-contrasena" class="forgot-password">¿Olvidaste tu contraseña?</RouterLink>
     </form></div>
     <div class="bottom-area">
-      <div v-if="credencialesInvalidas" class="login-alert" role="alert">
-        <span class="login-alert-icon" aria-hidden="true">!</span>
-        <div><strong>Correo o contraseña incorrectos</strong><p>Revisa los datos e inténtalo de nuevo.</p></div>
-      </div>
-      <p v-else role="status" class="api-aviso" :data-error="error">{{ mensaje || route.query.aviso }}</p>
+      <p role="status" class="api-aviso">{{ mensaje || route.query.aviso }}</p>
       <button v-if="!recuperacion" type="submit" form="accesoForm" class="login-button" :disabled="ocupado || exito">{{ ocupado ? 'Procesando…' : registro ? 'Crear cuenta' : 'Iniciar sesión' }}</button>
       <div class="register-footer"><template v-if="!registro && !recuperacion"><span>¿No tienes una cuenta?</span><RouterLink to="/registro">Regístrate</RouterLink></template><RouterLink v-else to="/login">Volver a iniciar sesión</RouterLink></div>
     </div>

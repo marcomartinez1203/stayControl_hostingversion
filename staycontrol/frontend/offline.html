@@ -12,12 +12,22 @@
 <body class="pwa-offline">
     <main>
         <img src="/assets/icons/pwa-192.png" width="72" height="72" alt="StayControl">
-        <h1>Sin conexión</h1>
-        <p>Comprueba tu conexión y que el servidor de StayControl esté disponible.</p>
-        <p>Conéctate a Wi-Fi o activa tus datos móviles para continuar.</p>
-        <button type="button" id="pwaRetry">Volver a intentar</button>
-        <noscript><a href="/views/login.html">Volver al inicio</a></noscript>
+        <dialog open class="error-dialog" aria-labelledby="offline-title" aria-describedby="offline-message">
+            <h2 id="offline-title">Sin conexión</h2>
+            <p id="offline-message">Revisa tu Wi-Fi o tus datos móviles y vuelve a intentarlo.</p>
+            <button type="button" id="pwaRetry" autofocus>Volver a intentar</button>
+            <noscript><a href="/index.html">Volver al inicio</a></noscript>
+        </dialog>
     </main>
-    <script type="module" src="/controllers/pwaController.js"></script>
+    <script>
+        const dialogo = document.querySelector('dialog');
+        dialogo.close();
+        dialogo.showModal();
+        dialogo.addEventListener('cancel', event => event.preventDefault());
+        document.getElementById('pwaRetry').addEventListener('click', () => {
+            if (location.pathname === '/offline.html') location.replace('/index.html');
+            else location.reload();
+        });
+    </script>
 </body>
 </html>

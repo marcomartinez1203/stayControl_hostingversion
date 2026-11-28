@@ -27,6 +27,9 @@ public class ReservaRepository {
         mongo.indexOps(Reserva.class).createIndex(new Index().on("datos.habitacionId", Sort.Direction.ASC)
             .on("estado", Sort.Direction.ASC).on("datos.fechaEntrada", Sort.Direction.ASC)
             .on("datos.fechaSalida", Sort.Direction.ASC).named("ix_reservas_disponibilidad"));
+        mongo.indexOps(Reserva.class).createIndex(new Index().on("creadaEn", Sort.Direction.DESC)
+            .on("datos.fechaEntrada", Sort.Direction.DESC).on("_id", Sort.Direction.DESC)
+            .named("ix_reservas_recientes"));
         indicesListos.add(coleccion);
     }
 
@@ -93,7 +96,8 @@ public class ReservaRepository {
     }
 
     public List<Reserva> listar(EstadoReserva estado, String habitacionId, int pagina, int tamano, String fecha, String buscar) {
-        return mongo.find(filtro(estado, habitacionId, fecha, buscar).with(Sort.by("datos.fechaEntrada", "id"))
+        return mongo.find(filtro(estado, habitacionId, fecha, buscar)
+            .with(Sort.by(Sort.Direction.DESC, "creadaEn", "datos.fechaEntrada", "_id"))
             .skip((long) pagina * tamano).limit(tamano), Reserva.class);
     }
 

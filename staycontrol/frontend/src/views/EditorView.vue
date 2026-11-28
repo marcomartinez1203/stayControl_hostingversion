@@ -2,6 +2,7 @@
 import { reactive, ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter, RouterLink } from "vue-router";
 import RoomSelector from "../components/RoomSelector.vue";
+import { mostrarError } from "../../services/avisos.js";
 import { guardar, obtenerHabitacion } from "../../services/negocioService.js";
 import { requestJson } from "../../services/apiService.js";
 import { useBorrador, useLectura, claveNueva, errorTexto, fechaLocal, dinero, hayOperacion } from "../lifecycle.js";
@@ -9,14 +10,12 @@ const props = defineProps({ modulo: String });
 const route = useRoute(), router = useRouter(), id = route.params.id;
 const datos = reactive(props.modulo === 'habitaciones' ? {numero:'',tipo:'',capacidad:1,precioNoche:'',estado:'DISPONIBLE'} : props.modulo === 'reservas' ? {habitacionId:String(route.query.habitacionId || ''),huesped:'',personas:1,fechaEntrada:fechaLocal(),fechaSalida:''} : props.modulo === 'limpieza' ? {habitacionId:String(route.query.habitacionId || ''),descripcion:'',responsable:'',fechaProgramada:fechaLocal()} : {tipo:'INGRESO',concepto:'',importe:'',moneda:'COP',fecha:fechaLocal(),metodoPago:'EFECTIVO'});
 const ocupado = ref(false), cargando = ref(Boolean(id)), mensaje = ref(''), cotizacion = ref(null), consultando = ref(false), errorCarga = ref(false);
-const avisoReserva = ref(null), campoPersonas = ref(null);
-const motivoAviso = ref(''), revisarPersonas = ref(false);
+const campoPersonas = ref(null);
 function mostrarAvisoReserva(motivo, capacidad) {
   mensaje.value = '';
   cotizacion.value = null;
-  revisarPersonas.value = capacidad;
-  motivoAviso.value = capacidad ? 'Reduce el número de personas o elige una habitación con más capacidad.' : motivo;
-  avisoReserva.value?.showModal();
+  if (capacidad) mostrarError('Reduce el número de personas o elige una habitación con más capacidad.', 'Demasiadas personas para esta habitación', campoPersonas.value, 'Revisar personas');
+  else mostrarError(motivo, 'Habitación no disponible', null, 'Volver a la reserva');
 }
 const borrador = useBorrador(datos, ocupado), lectura = useLectura(), disponibilidad = useLectura();
 const titulo = computed(() => id ? 'Editar habitación' : ({habitaciones:'Nueva habitación',reservas:'Nueva reserva',limpieza:'Programar limpieza',finanzas:'Nuevo movimiento'}[props.modulo]));
@@ -26,11 +25,11 @@ onMounted(async () => {
   if (!id) return;
   const signal = lectura();
   try { const h = await obtenerHabitacion(id, {signal}); if (!signal.aborted) { Object.keys(datos).forEach(k => { datos[k] = k === 'precioNoche' ? String(h[k]) : h[k]; }); borrador.guardado(); } }
-  catch(e) { if (!signal.aborted) { mensaje.value = errorTexto(e); errorCarga.value = true; } }
+  catch(e) { if (!signal.aborted) { mostrarError(errorTexto(e), 'No se pudo cargar la habitación'); errorCarga.value = true; } }
   finally { if (!signal.aborted) cargando.value = false; }
 });
 async function cotizar() {
-  if (!datos.habitacionId || !datos.fechaSalida || datos.fechaSalida <= datos.fechaEntrada) { mensaje.value = 'Selecciona habitación y fechas válidas.'; return; }
+  if (!datos.habitacionId || !datos.fechaSalida || datos.fechaSalida <= datos.fechaEntrada) { mostrarError('Selecciona una habitación y comprueba las fechas de entrada y salida.', 'Revisa la reserva'); return; }
   const signal = disponibilidad(); consultando.value = true; mensaje.value = ''; cotizacion.value = null;
   try {
     const respuesta = await requestJson(`/api/v1/reservas/disponibilidad?${new URLSearchParams({habitacionId:datos.habitacionId,personas:datos.personas,fechaEntrada:datos.fechaEntrada,fechaSalida:datos.fechaSalida})}`, {signal});
@@ -38,12 +37,12 @@ async function cotizar() {
     if (respuesta.disponible) cotizacion.value = respuesta;
     else mostrarAvisoReserva(respuesta.motivo, respuesta.motivo?.includes('capacidad'));
   }
-  catch(e) { if (!signal.aborted) mensaje.value = errorTexto(e); }
+  catch(e) { if (!signal.aborted) mostrarError(errorTexto(e), 'No se pudo consultar la disponibilidad'); }
   finally { if (!signal.aborted) consultando.value = false; }
 }
 async function enviar() {
   if (hayOperacion() || cargando.value || errorCarga.value) return;
-  if (props.modulo === 'reservas' && datos.fechaSalida <= datos.fechaEntrada) { mensaje.value = 'La salida debe ser posterior a la entrada.'; return; }
+  if (props.modulo === 'reservas' && datos.fechaSalida <= datos.fechaEntrada) { mostrarError('La salida debe ser posterior a la entrada.', 'Revisa las fechas'); return; }
   const payload = Object.fromEntries(Object.entries(datos).map(([k,v]) => [k, typeof v === 'string' ? v.trim() : v]));
   for (const k of ['capacidad','personas']) if (k in payload) payload[k] = Number(payload[k]);
   if ('moneda' in payload) payload.moneda = payload.moneda.toUpperCase();
@@ -53,7 +52,7 @@ async function enviar() {
   try { await guardar(props.modulo, payload, clave, id); borrador.guardado(); ocupado.value = false; await router.push({path:`/${props.modulo}`,query:{aviso:'Guardado correctamente.'}}); }
   catch(e) {
     if (props.modulo === 'reservas' && e.codigo === 'CAPACIDAD_EXCEDIDA') mostrarAvisoReserva('', true);
-    else mensaje.value = errorTexto(e);
+    else { mensaje.value = ''; mostrarError(errorTexto(e), 'No se pudo guardar'); }
   }
   finally { ocupado.value = false; }
 }
@@ -68,32 +67,5 @@ async function enviar() {
     <template v-if="modulo === 'finanzas'"><label>Tipo<select v-model="datos.tipo"><option value="INGRESO">Ingreso</option><option value="EGRESO">Gasto</option></select></label><label>Concepto<input v-model="datos.concepto" required maxlength="200"></label><label>Importe<input v-model="datos.importe" required type="text" inputmode="decimal" pattern="[0-9]{1,12}(\.[0-9]{1,4})?" title="Importe mayor a cero; usa punto para decimales"></label><label>Moneda<input v-model="datos.moneda" required pattern="[A-Za-z]{3}" maxlength="3"></label><label>Fecha<input v-model="datos.fecha" type="date" min="2000-01-01" max="2100-12-31" required></label><label>Método de pago<select v-model="datos.metodoPago"><option v-for="m in ['EFECTIVO','TRANSFERENCIA','TARJETA','OTRO']" :key="m">{{ m }}</option></select></label></template>
     <button type="submit">{{ ocupado ? 'Guardando…' : 'Guardar' }}</button>
   </fieldset></form>
-  <dialog v-if="modulo === 'reservas'" ref="avisoReserva" class="reservation-notice"
-    aria-labelledby="aviso-reserva-titulo" aria-describedby="aviso-reserva-motivo"
-    @close="revisarPersonas && campoPersonas?.focus()">
-    <h3 id="aviso-reserva-titulo">{{ revisarPersonas ? 'Demasiadas personas para esta habitación' : 'Habitación no disponible' }}</h3>
-    <p id="aviso-reserva-motivo">{{ motivoAviso }}</p>
-    <button type="button" autofocus @click="avisoReserva.close()">{{ revisarPersonas ? 'Revisar personas' : 'Volver a la reserva' }}</button>
-  </dialog>
   </section>
 </template>
-<style scoped>
-.reservation-notice {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(22rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: white;
-  color: var(--dark);
-  box-shadow: 0 16px 50px #0f172a29;
-}
-.reservation-notice::backdrop { background: #0f172a88; }
-.reservation-notice h3 { font-size: 1.25rem; line-height: 1.3; }
-.reservation-notice p { margin: 10px 0 20px; color: var(--text); line-height: 1.5; }
-.reservation-notice button { width: 100%; }
-</style>

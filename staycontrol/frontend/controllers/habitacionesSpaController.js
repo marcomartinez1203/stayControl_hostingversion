@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { consultar, obtenerHabitacion, guardar, eliminar } from "../services/negocioService.js";
 import { consultarSesion, cerrarSesion } from "../services/authService.js";
 import { prepararDiseno } from "./disenoOriginal.js";
@@ -28,14 +29,15 @@ export async function iniciarHabitacionesSpa() {
     let ocupado = false, vista = null, activa = null, restaurando = false;
     let ultimaLista = "#/listado";
     const informar = (texto, error = false) => {
-        aviso.textContent = texto; aviso.dataset.error = String(error);
+        aviso.textContent = error ? "" : texto;
+        if (error) mostrarError(texto);
     };
     const cambios = protegerCambios({ bloqueado: () => ocupado,
         alBloquear: () => informar("Espera a que termine la operación actual.") });
     function fallo(error) {
         if (error.name === "AbortError") return;
         if (error.status === 401) { cambios.autorizarSalida(); window.location.assign("/login"); return; }
-        informar(error.status ? error.message : "No se pudo confirmar la operación. Comprueba la conexión y reintenta.", true);
+        informar(error.mensaje || "No se pudo confirmar la operación. Comprueba la conexión y reintenta.", true);
     }
     function desmontar() {
         if (!vista) return;

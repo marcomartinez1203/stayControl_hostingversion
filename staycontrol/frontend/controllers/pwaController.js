@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 // Mejora progresiva, independiente de los controladores de negocio y de la SPA.
 const instalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const panel = document.createElement("details"); panel.className = "pwa-tools";
@@ -10,19 +11,15 @@ const instalar = document.createElement("button"); instalar.type = "button";
 instalar.textContent = "Instalar StayControl"; instalar.hidden = true;
 const estado = document.createElement("p"); estado.setAttribute("role", "status"); estado.setAttribute("aria-live", "polite");
 const actualizacion = document.createElement("p"); actualizacion.setAttribute("role", "status");
-const conexion = document.createElement("p"); conexion.className = "pwa-connection";
-conexion.setAttribute("role", "status"); conexion.setAttribute("aria-live", "polite");
 contenido.append(ayuda, instalar, estado, actualizacion); panel.append(summary, contenido);
 const shell = document.querySelector(".app, .dashboard");
 const destino = shell || document.querySelector(".bottom-area") || document.querySelector("main");
 if (shell) {
-    shell.insertBefore(conexion, shell.firstChild);
     shell.insertBefore(panel, shell.querySelector(".bottom-nav"));
-} else { destino?.append(conexion, panel); }
+} else { destino?.append(panel); }
 
 function mostrarConexion() {
-    conexion.hidden = navigator.onLine;
-    conexion.textContent = navigator.onLine ? "" : "Sin conexión detectada. Los cambios no se guardan ni se envían automáticamente después.";
+    if (!navigator.onLine) mostrarError("Revisa tu Wi-Fi o tus datos móviles.", "Sin conexión");
 }
 window.addEventListener("online", mostrarConexion);
 window.addEventListener("offline", mostrarConexion);
@@ -40,18 +37,12 @@ instalar.addEventListener("click", async () => {
         await solicitud.prompt();
         const decision = await solicitud.userChoice;
         estado.textContent = decision.outcome === "accepted" ? "Instalación solicitada al navegador." : "Puedes instalarla más adelante desde el navegador.";
-    } catch { estado.textContent = "No se pudo abrir la instalación. Usa el menú del navegador."; }
+    } catch { mostrarError("Usa el menú del navegador.", "No se pudo abrir la instalación"); }
     finally { instalar.hidden = true; instalar.disabled = false; }
 });
 window.addEventListener("appinstalled", () => {
     invitacion = null; instalar.hidden = true; summary.textContent = "Aplicación";
     ayuda.textContent = "StayControl instalada. Ábrela desde su icono."; estado.textContent = "";
-});
-
-const reintentar = document.getElementById("pwaRetry");
-reintentar?.addEventListener("click", () => {
-    if (location.pathname === "/offline.html") location.assign("/views/login.html");
-    else location.reload();
 });
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
@@ -65,7 +56,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
             worker?.addEventListener("statechange", () => { if (worker.state === "installed") avisar(); });
         });
     }).catch(() => {
-        estado.textContent = "No se pudo preparar el modo sin conexión. La aplicación sigue disponible mientras tengas conexión al servidor.";
+        mostrarError("Puedes seguir usando la aplicación en línea.", "No se pudo preparar el modo sin conexión");
     });
 } else {
     estado.textContent = "Para habilitar la PWA abre StayControl por HTTPS o en localhost con un navegador compatible.";

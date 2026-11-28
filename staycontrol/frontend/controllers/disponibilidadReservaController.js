@@ -1,3 +1,4 @@
+import { mostrarError } from "../services/avisos.js";
 import { consultarDisponibilidad } from "../services/negocioService.js";
 
 // La cotización no reserva fechas: el POST vuelve a validar dentro de su transacción.
@@ -34,15 +35,17 @@ export function conectarDisponibilidad(form) {
         try {
             const datos = await consultarDisponibilidad(parametros);
             if (actual !== version || !form.isConnected) { return; }
-            resultado.dataset.error = String(!datos.disponible);
-            resultado.textContent = datos.disponible
-                ? `Hab. ${datos.numeroHabitacion}: disponible. ${datos.noches} noches × ${datos.precioNoche} = ${datos.total}. Precio orientativo según la tarifa de la habitación; no es un cobro ni garantiza disponibilidad. Se confirma al guardar.`
-                : `No disponible: ${datos.motivo}`;
+            if (datos.disponible) {
+                resultado.textContent = `Hab. ${datos.numeroHabitacion}: disponible. ${datos.noches} noches × ${datos.precioNoche} = ${datos.total}. Precio orientativo según la tarifa de la habitación; no es un cobro ni garantiza disponibilidad. Se confirma al guardar.`;
+            } else {
+                resultado.textContent = "";
+                mostrarError(datos.motivo, "Habitación no disponible");
+            }
         } catch (error) {
             if (actual !== version || !form.isConnected) { return; }
             if (error.status === 401) { window.location.assign("/login"); return; }
-            resultado.dataset.error = "true";
-            resultado.textContent = error.status ? error.message : "No se pudo consultar. Revisa la conexión y reintenta.";
+            resultado.textContent = "";
+            mostrarError(error.mensaje || "Revisa la conexión y vuelve a intentarlo.", "No se pudo consultar la disponibilidad");
         } finally {
             if (actual === version) { boton.removeAttribute("aria-busy"); }
         }

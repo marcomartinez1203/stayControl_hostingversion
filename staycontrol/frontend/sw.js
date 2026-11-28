@@ -1,9 +1,9 @@
 /* Incrementar VERSION al publicar cambios en los recursos offline. */
-const VERSION = "staycontrol-pwa-vue-v4";
+const VERSION = "staycontrol-pwa-vue-v5";
 const OFFLINE = "/offline.html";
 const APP_SHELL = "/index.html";
 // Lista cerrada: nada de sesiones, perfiles, HTML de negocio ni respuestas API.
-const PUBLICOS = [OFFLINE, APP_SHELL, "/assets/css/pwa.css", "/controllers/pwaController.js",
+const PUBLICOS = [OFFLINE, APP_SHELL, "/assets/css/pwa.css", "/assets/css/error-dialog.css",
     "/assets/fonts/DMSans-Variable.ttf", "/assets/icons/pwa-192.png", "/assets/icons/pwa-512.png"];
 
 self.addEventListener("install", event => {
@@ -28,7 +28,7 @@ self.addEventListener("fetch", event => {
     // Las escrituras y todas las APIs usan exclusivamente la red. Nunca se encolan.
     if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-    // Navegaciones: Network-first → App Shell cacheado → offline.html → texto plano.
+    // La página de emergencia también está incluida en la compilación del worker.
     if (request.mode === "navigate") {
         event.respondWith((async () => {
             try { return await fetch(request); }
@@ -36,8 +36,8 @@ self.addEventListener("fetch", event => {
                 const cache = await caches.open(VERSION);
                 return await cache.match(OFFLINE)
                     || await cache.match(APP_SHELL)
-                    || new Response("Sin conexión. Vuelve a intentarlo cuando el servidor esté disponible.", {
-                        status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+                    || new Response(HTML_SIN_RED, {
+                        status: 503, headers: { "Content-Type": "text/html; charset=utf-8" }
                     });
             }
         })());
