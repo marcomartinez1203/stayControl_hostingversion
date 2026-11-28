@@ -10,11 +10,11 @@
 .vue-fields, .room-selector { display: grid; gap: 14px; min-width: 0; }
 fieldset.vue-fields { border: 0; padding: 0; margin: 0; width: 100%; }
 .vue-fields label, .vue-inline label { display: grid; gap: 6px; font-size: 13px; color: var(--text); }
-.vue-main :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--dark); padding: 10px 12px; font: inherit; }
+.vue-main :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); color: var(--dark); padding: 10px 12px; font: inherit; }
 .vue-main textarea { min-height: 90px; resize: vertical; }
-.vue-main input[readonly] { background: #f1f5f9; }
-.vue-main button, .vue-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--dark); color: white; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
-.vue-main button.secondary, .vue-button.secondary { background: white; color: var(--text); border-color: var(--border); }
+.vue-main input[readonly] { background: var(--neutro, #f1f5f9); }
+.vue-main button, .vue-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--accion, var(--dark)); color: white; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.vue-main button.secondary, .vue-button.secondary { background: var(--white); color: var(--text); border-color: var(--border); }
 .vue-main :is(button,.vue-button) .ui-icon { width: 18px; height: 18px; }
 .vue-toolbar, .vue-inline, .vue-actions, .vue-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .vue-inline { margin-top: 12px; align-items: end; }
@@ -40,17 +40,17 @@ fieldset.vue-fields { border: 0; padding: 0; margin: 0; width: 100%; }
 .vue-record small { font-size: 11px; color: var(--text); }
 .vue-price { text-align: right; font-size: 19px; font-variant-numeric: tabular-nums; }
 .vue-price small { font-weight: 400; }
-.vue-status { flex-shrink: 0; padding: 4px 7px; border-radius: 6px; font-size: 10px; color: var(--text); background: #f1f5f9; }
+.vue-status { flex-shrink: 0; padding: 4px 7px; border-radius: 6px; font-size: 10px; color: var(--text); background: var(--neutro, #f1f5f9); }
 .vue-status:is([data-estado="DISPONIBLE"],[data-estado="CONFIRMADA"],[data-estado="COMPLETADA"],[data-estado="REGISTRADO"]) { background: #ecfdf5; color: #047857; }
 .vue-status:is([data-estado="PENDIENTE"],[data-estado="LIMPIEZA"],[data-estado="EN_PROCESO"]) { background: #fffbeb; color: #92400e; }
 .vue-status:is([data-estado="CANCELADA"],[data-estado="ANULADO"]) { background: #fef2f2; color: #b91c1c; }
 .vue-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
-.vue-filters button { background: white; color: var(--text); border-color: var(--border); border-radius: 24px; white-space: nowrap; }
-.vue-filters button.active { background: var(--dark); color: white; }
-.vue-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: white; }
+.vue-filters button { background: var(--white); color: var(--text); border-color: var(--border); border-radius: 24px; white-space: nowrap; }
+.vue-filters button.active { background: var(--accion, var(--dark)); color: white; }
+.vue-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--white); }
 .vue-tabs button { background: transparent; color: var(--text); }
 .vue-tabs button.active { color: var(--blue); background: var(--background); }
-.vue-balance { padding: 20px; border-radius: 16px; background: var(--dark); color: white; display: grid; gap: 10px; box-shadow: 0 10px 24px #0f172a18; }
+.vue-balance { padding: 20px; border-radius: 16px; background: var(--accion, var(--dark)); color: white; display: grid; gap: 10px; box-shadow: 0 10px 24px #0f172a18; }
 .vue-balance > small { color: #cbd5e1; font-size: 12px; }
 .vue-balance h2 { font-size: 32px; font-weight: 600; overflow-wrap: anywhere; }
 .vue-balance .vue-toolbar { font-size: 12px; padding-top: 8px; border-top: 1px solid #334155; }

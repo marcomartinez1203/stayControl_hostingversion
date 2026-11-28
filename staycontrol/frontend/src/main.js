@@ -9,6 +9,7 @@ import "../assets/css/negocio.css";
 import "../assets/css/experiencia.css";
 import "../assets/css/pwa.css";
 import "./style.css";
+import "./tema.css";
 
 const app = createApp(App).use(router);
 app.config.errorHandler = error => {

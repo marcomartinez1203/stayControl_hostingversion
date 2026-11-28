@@ -1,0 +1,82 @@
+.api-menu .tema-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--white);
+    color: var(--dark);
+}
+.tema-interruptor {
+    display: inline-flex;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    padding: 3px;
+    border-radius: 20px;
+    background: #64748b;
+}
+.tema-interruptor::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+}
+.tema-control[aria-checked="true"] .tema-interruptor { background: #2563eb; }
+.tema-control[aria-checked="true"] .tema-interruptor::before { transform: translateX(18px); }
+.api-menu .tema-control:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+    .tema-interruptor::before { transition: transform 160ms ease; }
+}
+
+:root[data-tema="oscuro"] {
+    color-scheme: dark;
+    --background: #101827;
+    --white: #1b283b;
+    --dark: #f1f5f9;
+    --text: #c2cede;
+    --muted: #a4b3c7;
+    --border: #394960;
+    --blue: #91bdff;
+    --green: #62dfaf;
+    --red: #ffa0a9;
+    --accion: #284d85;
+    --neutro: #29384d;
+    --azul-suave: #203854;
+    color: var(--dark);
+}
+[data-tema="oscuro"] body { background: #0a101b; }
+[data-tema="oscuro"] :is(.app, .login) { box-shadow: 0 16px 48px #0004; }
+[data-tema="oscuro"] .api-menu > summary,
+[data-tema="oscuro"] .api-menu .api-salir,
+[data-tema="oscuro"] .error-dialog {
+    background: var(--white);
+    color: var(--dark);
+    border-color: var(--border);
+}
+[data-tema="oscuro"] .api-cuenta-panel .api-hotel-form input { background: var(--background); }
+[data-tema="oscuro"] :is(.api-identidad span, .pwa-tools, .error-dialog p) { color: var(--text); }
+[data-tema="oscuro"] .api-menu .api-salir { color: var(--red); }
+[data-tema="oscuro"] .api-menu .api-salir:hover { background: #392633; }
+[data-tema="oscuro"] :is(.api-menu[open] > summary, .api-identidad, .api-identidad .ui-icon,
+    .api-menu > summary .ui-icon, details > summary.room-details-toggle, .bottom-nav .nav-item.active) {
+    color: var(--blue);
+    background: var(--azul-suave);
+    border-color: var(--border);
+}
+[data-tema="oscuro"] :is(.pwa-panel, .error-dialog) button { background: var(--accion); }
+[data-tema="oscuro"] .vue-balance { background: #172b47; }
+[data-tema="oscuro"] .vue-status:is([data-estado="DISPONIBLE"], [data-estado="CONFIRMADA"], [data-estado="COMPLETADA"], [data-estado="REGISTRADO"]) {
+    background: #173b35; color: var(--green);
+}
+[data-tema="oscuro"] :is(.vue-status[data-estado="PENDIENTE"], .vue-status[data-estado="LIMPIEZA"],
+    .vue-status[data-estado="EN_PROCESO"], .connection-notice) {
+    background: #3f3320; color: #fbd38d; border-color: #655234;
+}
+[data-tema="oscuro"] .vue-status:is([data-estado="CANCELADA"], [data-estado="ANULADO"]) {
+    background: #412830; color: var(--red);
+}

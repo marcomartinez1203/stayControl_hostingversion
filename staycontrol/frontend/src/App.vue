@@ -12,6 +12,16 @@ const publica = computed(() => route.meta.publica);
 const seccion = computed(() => route.path.split("/")[1]);
 const etiquetas = { dashboard: "Inicio", habitaciones: "Habitaciones", reservas: "Reservas", finanzas: "Finanzas", limpieza: "Limpieza" };
 const cuenta = reactive({ nombreHotel: "" });
+const claveTema = "staycontrol.tema";
+const modoOscuro = ref(false);
+try { modoOscuro.value = localStorage.getItem(claveTema) === "oscuro"; } catch { /* Almacenamiento restringido. */ }
+watch(modoOscuro, activo => {
+    document.documentElement.dataset.tema = activo ? "oscuro" : "claro";
+}, { immediate: true, flush: "sync" });
+function alternarTema() {
+    modoOscuro.value = !modoOscuro.value;
+    try { localStorage.setItem(claveTema, document.documentElement.dataset.tema); } catch { /* Se mantiene durante la sesión. */ }
+}
 const ocupado = ref(false), mensaje = ref("");
 const borrador = useBorrador(cuenta, ocupado);
 watch(() => usuario.value?.email, () => { cuenta.nombreHotel = usuario.value?.nombreHotel || ""; borrador.guardado(); mensaje.value = ""; }, { immediate: true });
@@ -51,6 +61,9 @@ async function salir() {
           <button :disabled="ocupado">Guardar cambios</button>
           <p class="api-hotel-mensaje" role="status">{{ mensaje }}</p>
         </form>
+        <button type="button" class="tema-control" role="switch" :aria-checked="modoOscuro" @click="alternarTema">
+          Modo oscuro<span class="tema-interruptor" aria-hidden="true"></span>
+        </button>
         <button type="button" class="api-salir" :disabled="ocupado" @click="salir">Cerrar sesión</button>
       </div></details>
     </header>

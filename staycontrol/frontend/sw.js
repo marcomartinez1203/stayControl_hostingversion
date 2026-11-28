@@ -1,5 +1,5 @@
 /* Incrementar VERSION al publicar cambios en los recursos offline. */
-const VERSION = "staycontrol-pwa-vue-v5";
+const VERSION = "staycontrol-pwa-vue-v6";
 const OFFLINE = "/offline.html";
 const APP_SHELL = "/index.html";
 // Lista cerrada: nada de sesiones, perfiles, HTML de negocio ni respuestas API.

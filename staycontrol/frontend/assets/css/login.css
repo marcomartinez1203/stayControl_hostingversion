@@ -75,7 +75,7 @@ body {
 
     border-radius: 16px;
 
-    background: var(--dark);
+    background: var(--accion, var(--dark));
 }
 
 .key-icon {
@@ -255,7 +255,7 @@ body {
     border: none;
     border-radius: 12px;
 
-    background: var(--dark);
+    background: var(--accion, var(--dark));
     color: white;
 
     font-family: inherit;

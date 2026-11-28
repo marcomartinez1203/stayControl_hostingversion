@@ -57,7 +57,7 @@ function today() {
 </template>
 
 <style scoped>
-.reservation-calendar { background: white; border: 1px solid var(--border); border-radius: 22px; padding: 16px 10px 12px; box-shadow: 0 5px 18px #0f172a05; }
+.reservation-calendar { background: var(--white); border: 1px solid var(--border); border-radius: 22px; padding: 16px 10px 12px; box-shadow: 0 5px 18px #0f172a05; }
 .calendar-heading { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 0 6px 16px; }
 .calendar-caption { font-size: 14px; color: var(--text); }
 .calendar-heading h2 { margin-top: 4px; color: var(--dark); font-size: 20px; font-weight: 600; text-transform: capitalize; }
@@ -69,7 +69,7 @@ function today() {
 .reservation-calendar .calendar-month button { position: relative; min-width: 0; min-height: 48px; padding: 0; border: 0; background: transparent; color: var(--dark); font-size: 17px; font-weight: 500; border-radius: 50%; }
 .calendar-month button span { display: grid; place-items: center; width: min(38px, 100%); height: 38px; border-radius: 50%; transition: background 160ms, transform 160ms; }
 .calendar-month button.today span { box-shadow: inset 0 0 0 1px var(--blue); color: var(--blue); }
-.calendar-month button.selected span { background: var(--blue); color: white; font-weight: 700; box-shadow: 0 3px 9px #2563eb30; }
+.calendar-month button.selected span { background: var(--accion, var(--blue)); color: white; font-weight: 700; box-shadow: 0 3px 9px #2563eb30; }
 .calendar-month button:active span { transform: scale(.9); }
 .calendar-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; gap: 8px; }
 .reservation-calendar .calendar-footer button { background: transparent; color: var(--blue); min-height: 44px; border-radius: 22px; }
